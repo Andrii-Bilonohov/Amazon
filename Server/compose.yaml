@@ -44,6 +44,21 @@ services:
       timeout: 5s
       retries: 10
 
+  subcatalog-api:
+    build:
+      context: .
+      dockerfile: Services/Subcatalog/SubCatalogWebApi/Dockerfile
+    container_name: subcatalog-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionString__Subcatalog: Host=subcatalog-db;Port=5432;Database=${SUBCATALOG_DB_NAME};Username=${SUBCATALOG_DB_USER};Password=${SUBCATALOG_DB_PASSWORD}
+    ports:
+      - "5271:8080"
+    depends_on:
+      subcatalog-db:
+        condition: service_healthy
+
   rabbitmq:
     image: rabbitmq:4-management
     container_name: rabbitmq
