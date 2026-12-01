@@ -1,0 +1,84 @@
+services:
+  user-db:
+    image: postgres:17
+    container_name: user_db
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+         - CMD-SHELL
+         - 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"'
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  
+  subcatalog-db:
+    image: postgres:17
+    container_name: subcatalog-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${SUBCATALOG_DB_NAME}
+      POSTGRES_USER: ${SUBCATALOG_DB_USER}
+      POSTGRES_PASSWORD: ${SUBCATALOG_DB_PASSWORD:?задайте SUBCATALOG_DB_PASSWORD у .env}
+    ports:
+      - "5433:5432"
+    volumes:
+      - subcatalog_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SUBCATALOG_DB_USER} -d ${SUBCATALOG_DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  subcatalog-api:
+    build:
+      context: .
+      dockerfile: Services/Subcatalog/SubCatalogWebApi/Dockerfile
+    container_name: subcatalog-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionString__Subcatalog: Host=subcatalog-db;Port=5432;Database=${SUBCATALOG_DB_NAME};Username=${SUBCATALOG_DB_USER};Password=${SUBCATALOG_DB_PASSWORD}
+    ports:
+      - "5271:8080"
+    depends_on:
+      subcatalog-db:
+        condition: service_healthy
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rabbitmq
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASSWORD}
+    ports:
+      - "127.0.0.1:${RABBITMQ_PORT:-5672}:5672"
+      - "127.0.0.1:${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+volumes:
+  postgres_data:
+  rabbitmq_data:
+  subcatalog_db_data:
