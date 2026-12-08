@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Application/Application.csproj" />
+  <Project Path="Domain/Domain.csproj" />
+  <Project Path="Infrastructure/Infrastructure.csproj" />
+  <Project Path="SubCatalogWebApi/SubcatalogWebApi.csproj" Id="11c6f4b7-b3e6-4a7a-898a-d5b8514242ac" />
+</Solution>

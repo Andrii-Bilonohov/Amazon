@@ -25,6 +25,40 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+  
+  subcatalog-db:
+    image: postgres:17
+    container_name: subcatalog-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${SUBCATALOG_DB_NAME}
+      POSTGRES_USER: ${SUBCATALOG_DB_USER}
+      POSTGRES_PASSWORD: ${SUBCATALOG_DB_PASSWORD:?задайте SUBCATALOG_DB_PASSWORD у .env}
+    ports:
+      - "5433:5432"
+    volumes:
+      - subcatalog_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SUBCATALOG_DB_USER} -d ${SUBCATALOG_DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  subcatalog-api:
+    build:
+      context: .
+      dockerfile: Services/Subcatalog/SubCatalogWebApi/Dockerfile
+    container_name: subcatalog-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionString__Subcatalog: Host=subcatalog-db;Port=5432;Database=${SUBCATALOG_DB_NAME};Username=${SUBCATALOG_DB_USER};Password=${SUBCATALOG_DB_PASSWORD}
+    ports:
+      - "5271:8080"
+    depends_on:
+      subcatalog-db:
+        condition: service_healthy
+
   rabbitmq:
     image: rabbitmq:4-management
     container_name: rabbitmq
@@ -50,3 +84,4 @@ services:
 volumes:
   postgres_data:
   rabbitmq_data:
+  subcatalog_db_data:
