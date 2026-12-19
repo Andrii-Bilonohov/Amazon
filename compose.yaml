@@ -1,22 +1,39 @@
-services:
+
   db:
     image: postgres:17
     container_name: amazon_copy_db
     restart: unless-stopped
-
     env_file:
-      - .env
-
+      - ./Server/.env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-amazon}
+      POSTGRES_USER: ${POSTGRES_USER:-amazon}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in Server/.env}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
-
     volumes:
       - postgres_data:/var/lib/postgresql/data
-
     healthcheck:
-      test:
-         - CMD-SHELL
-         - 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"'
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  order-db:
+    image: postgres:17
+    container_name: amazon_copy_order_db
+    restart: unless-stopped
+    env_file:
+      - ./Server/.env
+    environment:
+      POSTGRES_DB: order_db
+      POSTGRES_USER: ${POSTGRES_USER:-amazon}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in Server/.env}
+    ports:
+      - "127.0.0.1:${ORDER_POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - order_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -25,7 +42,10 @@ services:
     container_name: amazon_copy_rabbitmq
     restart: unless-stopped
     env_file:
-      - .env
+      - ./Server/.env
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?Set RABBITMQ_USER in Server/.env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in Server/.env}
     ports:
       - "127.0.0.1:${RABBITMQ_PORT:-5672}:5672"
       - "127.0.0.1:${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
@@ -36,6 +56,32 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+  order:
+    build:
+      context: .
+      dockerfile: Server/Services/Order/Order/Dockerfile
+    container_name: amazon_copy_order
+    restart: unless-stopped
+    env_file:
+      - ./Server/.env
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__OrdersDb: "Host=order-db;Port=5432;Database=order_db;Username=${POSTGRES_USER:-amazon};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in Server/.env}"
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__UserName: ${RABBITMQ_USER:?Set RABBITMQ_USER in Server/.env}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in Server/.env}
+      Jwt__SigningKey: ${JWT__SECRET:?Set JWT__SECRET in Server/.env}
+      Jwt__Issuer: ${JWT__ISSUER:-}
+      Jwt__Audience: ${JWT__AUDIENCE:-}
+    ports:
+      - "127.0.0.1:${ORDER_PORT:-8080}:8080"
+    depends_on:
+      order-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
 volumes:
   postgres_data:
+  order_postgres_data:
   rabbitmq_data:
