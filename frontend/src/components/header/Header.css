@@ -1,0 +1,130 @@
+.toyvo-header {
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-gray-light);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+
+.toyvo-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: 78px;
+}
+
+.toyvo-header__left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+.toyvo-header__logo {
+  display: flex;
+  align-items: center;
+}
+
+.toyvo-header__catalog-btn {
+  height: 44px;
+  padding: 0 20px;
+}
+
+.toyvo-header__search {
+  flex: 1;
+  max-width: 580px;
+  height: 44px;
+  display: flex;
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background-color: var(--color-surface);
+}
+
+.toyvo-header__search input {
+  flex: 1;
+  border: none;
+  padding: 0 16px;
+  font-size: 14px;
+  color: var(--color-black);
+}
+
+.toyvo-header__search input::placeholder {
+  color: var(--color-gray);
+}
+
+.toyvo-header__search-btn {
+  border-radius: 0;
+  height: 100%;
+  padding: 0 22px;
+}
+
+.toyvo-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-shrink: 0;
+}
+
+.toyvo-header__action-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-black);
+  min-width: 58px;
+  transition: var(--transition);
+}
+
+.toyvo-header__action-btn {
+  background: transparent;
+  padding: 0;
+}
+
+.toyvo-header__action-item:hover {
+  color: var(--color-primary);
+}
+
+.toyvo-header__icon-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toyvo-header__badge {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(115, 3, 13, 0.35);
+}
+
+@media (max-width: 900px) {
+  .toyvo-header__inner {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 14px 16px;
+    gap: 14px;
+  }
+  .toyvo-header__search {
+    order: 3;
+    max-width: 100%;
+    width: 100%;
+  }
+}

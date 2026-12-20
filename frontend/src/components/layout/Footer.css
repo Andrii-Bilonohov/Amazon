@@ -1,0 +1,66 @@
+.toyvo-footer {
+  background-color: var(--color-black);
+  color: var(--color-white);
+  margin-top: 72px;
+  padding-top: 48px;
+}
+
+.toyvo-footer__inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 36px;
+  padding-bottom: 40px;
+}
+
+.toyvo-footer__brand {
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.toyvo-footer__brand p {
+  color: var(--color-gray);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.toyvo-footer__links {
+  display: flex;
+  gap: 56px;
+  flex-wrap: wrap;
+}
+
+.toyvo-footer__links h4 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  color: var(--color-white);
+}
+
+.toyvo-footer__links ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 14px;
+  color: var(--color-gray);
+}
+
+.toyvo-footer__links li {
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.toyvo-footer__links li:hover {
+  color: var(--color-white);
+}
+
+.toyvo-footer__bottom {
+  border-top: 1px solid rgba(140, 140, 140, 0.18);
+  padding: 18px 0;
+  font-size: 13px;
+  color: var(--color-gray);
+}
