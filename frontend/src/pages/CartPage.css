@@ -1,0 +1,254 @@
+.toyvo-cart {
+  padding-top: 28px;
+}
+
+.toyvo-cart h1 {
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 22px;
+}
+
+.toyvo-cart-empty,
+.toyvo-cart-success {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 64px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 28px;
+  border: 1px solid var(--color-gray-light);
+}
+
+.toyvo-cart__layout {
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  gap: 28px;
+  align-items: start;
+}
+
+.toyvo-cart__left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.toyvo-cart__list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.toyvo-cart-item {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  border: 1px solid var(--color-gray-light);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.toyvo-cart-item img {
+  width: 82px;
+  height: 82px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.toyvo-cart-item__info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.toyvo-cart-item__info a {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.toyvo-cart-item__info a:hover {
+  color: var(--color-primary);
+}
+
+.toyvo-cart-item__cat {
+  font-size: 12px;
+  color: var(--color-gray);
+}
+
+.toyvo-cart-item__qty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background-color: var(--color-bg);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+}
+
+.toyvo-cart-item__qty button {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toyvo-cart-item__qty button:hover {
+  background-color: var(--color-secondary);
+}
+
+.toyvo-cart-item__price {
+  font-weight: 700;
+  font-size: 16px;
+  min-width: 100px;
+  text-align: right;
+}
+
+.toyvo-cart-item__remove {
+  background: transparent;
+  color: var(--color-gray);
+  padding: 6px;
+}
+
+.toyvo-cart-item__remove:hover {
+  color: var(--color-primary);
+}
+
+.toyvo-checkout-card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  border: 1px solid var(--color-gray-light);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.toyvo-checkout-card h3 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.toyvo-checkout-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.toyvo-checkout-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.toyvo-checkout-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-black);
+}
+
+.toyvo-checkout-field input,
+.toyvo-checkout-field select {
+  height: 42px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--color-gray-light);
+  font-size: 14px;
+  background-color: var(--color-surface);
+  color: var(--color-black);
+}
+
+.toyvo-checkout-field input:focus,
+.toyvo-checkout-field select:focus {
+  border-color: var(--color-primary);
+}
+
+.toyvo-payment-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.toyvo-payment-btn {
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--color-gray-light);
+  background-color: var(--color-bg);
+  color: var(--color-black);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.toyvo-payment-btn.active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+.toyvo-checkout-error {
+  background-color: rgba(115, 3, 13, 0.08);
+  color: var(--color-primary);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.toyvo-checkout-submit {
+  height: 46px;
+  font-size: 15px;
+  margin-top: 4px;
+}
+
+.toyvo-cart__summary {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  border: 1px solid var(--color-gray-light);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 100px;
+}
+
+.toyvo-cart__row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--color-gray-dark);
+}
+
+.toyvo-cart__total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 20px;
+  font-weight: 800;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-gray-light);
+}
+
+@media (max-width: 880px) {
+  .toyvo-cart__layout {
+    grid-template-columns: 1fr;
+  }
+  .toyvo-checkout-grid,
+  .toyvo-payment-options {
+    grid-template-columns: 1fr;
+  }
+  .toyvo-cart-item {
+    flex-wrap: wrap;
+  }
+  .toyvo-cart__summary {
+    position: static;
+  }
+}

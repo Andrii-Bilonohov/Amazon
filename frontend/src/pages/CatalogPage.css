@@ -1,0 +1,151 @@
+.toyvo-catalog {
+  padding-top: 28px;
+}
+
+.toyvo-hero {
+  background: linear-gradient(125deg, #0D0D0D 0%, #240509 55%, #73030D 100%);
+  color: var(--color-white);
+  border-radius: var(--radius-lg);
+  padding: 48px 52px;
+  margin-bottom: 32px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+}
+
+.toyvo-hero__content {
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.toyvo-hero h1 {
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.4px;
+}
+
+.toyvo-hero p {
+  color: #DCDCDC;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.toyvo-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.toyvo-catalog__layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.toyvo-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.toyvo-subbar__chip {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-gray-light);
+  color: var(--color-black);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.toyvo-subbar__chip:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.toyvo-subbar__chip.active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+.toyvo-catalog__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 22px;
+  background-color: var(--color-surface);
+  padding: 16px 22px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-gray-light);
+  box-shadow: var(--shadow-sm);
+}
+
+.toyvo-catalog__toolbar h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.toyvo-catalog__counter {
+  color: var(--color-gray);
+  font-weight: 500;
+  font-size: 16px;
+}
+
+.toyvo-catalog__sort {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--color-gray-dark);
+}
+
+.toyvo-catalog__sort select {
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-gray-light);
+  background-color: var(--color-bg);
+  color: var(--color-black);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toyvo-catalog__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+  gap: 22px;
+  align-items: stretch;
+}
+
+.toyvo-empty {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 56px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid var(--color-gray-light);
+}
+
+@media (max-width: 960px) {
+  .toyvo-hero {
+    padding: 32px 26px;
+  }
+  .toyvo-hero h1 {
+    font-size: 26px;
+  }
+  .toyvo-catalog__layout {
+    grid-template-columns: 1fr;
+  }
+}
