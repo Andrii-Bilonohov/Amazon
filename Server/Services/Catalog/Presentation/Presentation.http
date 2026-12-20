@@ -1,0 +1,49 @@
+@Presentation_HostAddress = http://localhost:5210
+# Токен адміністратора: логін через сервіс Authentification або згенерований за інструкцією з README.
+@token = PUT_ADMIN_JWT_HERE
+
+### Головні розділи (Header)
+GET {{Presentation_HostAddress}}/api/categories
+Accept: application/json
+
+### Популярні товари (Home)
+GET {{Presentation_HostAddress}}/api/products/popular?take=12
+Accept: application/json
+
+### Пошук
+GET {{Presentation_HostAddress}}/api/products?q=навушники&page=1&pageSize=20
+Accept: application/json
+
+### Створити категорію (Administrator)
+POST {{Presentation_HostAddress}}/api/categories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Електроніка", "sortOrder": 1 }
+
+### Створити товар (Administrator)
+POST {{Presentation_HostAddress}}/api/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Навушники Sony WH-1000",
+  "description": "Бездротові",
+  "keywords": "навушники headphones",
+  "price": 8999.00,
+  "currency": "UAH",
+  "stock": 10,
+  "categoryId": "PUT_CATEGORY_ID_HERE",
+  "imageUrls": ["https://example.com/1.jpg"]
+}
+
+### Змінити залишок (Administrator)
+PATCH {{Presentation_HostAddress}}/api/products/PUT_PRODUCT_ID_HERE/stock
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "stock": 0 }
+
+### Видалити товар — м'яко (Administrator)
+DELETE {{Presentation_HostAddress}}/api/products/PUT_PRODUCT_ID_HERE
+Authorization: Bearer {{token}}
