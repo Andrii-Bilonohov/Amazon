@@ -1,4 +1,10 @@
 <Solution>
   <Project Path="BuildingBlocks/SharedKernel/SharedKernel.csproj" />
   <Project Path="Services/Authentification/Domain/Domain.csproj" />
+  <Project Path="BuildingBlocks/EventBus/EventBus.csproj" />
+  <Project Path="BuildingBlocks/Persistence/Persistence.csproj" />
+  <Project Path="Services/Cart/Cart.Domain/Cart.Domain.csproj" />
+  <Project Path="Services/Cart/Cart.Application/Cart.Application.csproj" />
+  <Project Path="Services/Cart/Cart.Infrastructure/Cart.Infrastructure.csproj" />
+  <Project Path="Services/Cart/Cart.Api/Cart.Api.csproj" />
 </Solution>
