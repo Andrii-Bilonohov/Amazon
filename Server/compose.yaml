@@ -20,11 +20,36 @@ services:
 
     healthcheck:
       test:
-         - CMD-SHELL
-         - 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"'
+        - CMD-SHELL
+        - 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"'
       interval: 10s
       timeout: 5s
       retries: 5
+
+  catalog-db:
+    image: postgres:17
+    container_name: catalog_db
+    restart: unless-stopped
+
+    environment:
+      - POSTGRES_DB=${CATALOG_POSTGRES_DB:-catalog}
+      - POSTGRES_USER=${CATALOG_POSTGRES_USER:-catalog}
+      - POSTGRES_PASSWORD=${CATALOG_POSTGRES_PASSWORD:-catalog_dev}
+
+    ports:
+      - "127.0.0.1:${CATALOG_POSTGRES_PORT:-5433}:5432"
+
+    volumes:
+      - catalog_postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"'
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   rabbitmq:
     image: rabbitmq:4-management
     container_name: rabbitmq
@@ -44,9 +69,21 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
   mailpit:
     image: axllent/mailpit
     ports: ["1025:1025", "8025:8025"]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["127.0.0.1:6379:6379"]
+    volumes:
+      - redis_data:/data
+
 volumes:
   postgres_data:
+  catalog_postgres_data:
   rabbitmq_data:
+  redis_data:
