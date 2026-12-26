@@ -3,6 +3,7 @@ using Application.DTOs.Responses;
 using Application.Mappers;
 using Domain.Abstractions;
 using MediatR;
+using FluentValidation;
 using SharedKernel.Responses;
 
 namespace Application.Products.Commands;
