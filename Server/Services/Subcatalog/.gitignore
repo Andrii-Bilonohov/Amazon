@@ -1,0 +1,9 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.Backup.tmp
+
+# Build output
+[Bb]in/
+[Oo]bj/
