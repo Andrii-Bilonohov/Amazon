@@ -25,7 +25,6 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-
   catalog-db:
     image: postgres:17
     container_name: catalog_db
@@ -44,8 +43,8 @@ services:
 
     healthcheck:
       test:
-        - CMD-SHELL
-        - 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"'
+         - CMD-SHELL
+         - 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"'
       interval: 10s
       timeout: 5s
       retries: 5
