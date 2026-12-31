@@ -6,7 +6,7 @@ public sealed class OrderItem
     {
     }
 
-    internal OrderItem(Guid productId, string productName, int quantity, decimal unitPrice)
+    private OrderItem(Guid productId, string productName, int quantity, decimal unitPrice)
     {
         if (productId == Guid.Empty)
         {
@@ -30,6 +30,9 @@ public sealed class OrderItem
         Quantity = quantity;
         UnitPrice = unitPrice;
     }
+
+    public static OrderItem Create(Guid productId, string productName, int quantity, decimal unitPrice) =>
+        new(productId, productName, quantity, unitPrice);
 
     public Guid Id { get; private set; }
     public Guid ProductId { get; private set; }

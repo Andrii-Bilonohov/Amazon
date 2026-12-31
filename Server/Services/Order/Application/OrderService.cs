@@ -1,20 +1,20 @@
 using FluentValidation;
 using Order_main.Order.Domain;
+using Order_main.Order.Domain.Abstractions;
 using OrderAggregate = Order_main.Order.Domain.Order;
 using OrderStatus = Order_main.Order.Domain.OrderStatus;
 
 namespace Order_main.Order.Application;
 
 public sealed class OrderService(
-    IOrderRepository repository,
-    IIntegrationEventBus eventBus,
+    IUnitOfWork unitOfWork,
     IValidator<CreateOrderCommand> validator)
 {
     public async Task<OrderAggregate> CreateAsync(CreateOrderCommand command, CancellationToken cancellationToken)
     {
         await validator.ValidateAndThrowAsync(command, cancellationToken);
 
-        var items = command.Items.Select(item => new OrderItem(
+        var items = command.Items.Select(item => OrderItem.Create(
             item.ProductId,
             item.ProductName,
             item.Quantity,
@@ -24,35 +24,20 @@ public sealed class OrderService(
             new Address(command.City, command.Street, command.PostOffice),
             items);
 
-        await repository.AddAsync(order, cancellationToken);
-
-        var integrationEvent = new OrderPlacedIntegrationEvent(
-            order.Id,
-            order.CustomerId,
-            order.CreatedAt,
-            order.TotalAmount,
-            order.ShippingAddress.City,
-            order.ShippingAddress.Street,
-            order.ShippingAddress.PostOffice,
-            order.Items.Select(item => new OrderPlacedItem(
-                item.ProductId,
-                item.ProductName,
-                item.Quantity,
-                item.UnitPrice)).ToArray());
-
-        await eventBus.PublishAsync(integrationEvent, cancellationToken);
+        await unitOfWork.Orders.AddAsync(order, cancellationToken);
+        await unitOfWork.CommitAsync(cancellationToken);
         return order;
     }
 
     public Task<IReadOnlyList<OrderAggregate>> GetCustomerHistoryAsync(Guid customerId, CancellationToken cancellationToken) =>
-        repository.GetByCustomerIdAsync(customerId, cancellationToken);
+        unitOfWork.Orders.GetByCustomerIdAsync(customerId, cancellationToken);
 
     public async Task<OrderAggregate> ChangeStatusAsync(
         Guid orderId,
         OrderStatus status,
         CancellationToken cancellationToken)
     {
-        var order = await repository.FindByIdAsync(orderId, cancellationToken)
+        var order = await unitOfWork.Orders.FindByIdAsync(orderId, cancellationToken)
             ?? throw new KeyNotFoundException($"Order '{orderId}' was not found.");
 
         switch (status)
@@ -70,13 +55,13 @@ public sealed class OrderService(
                 throw new InvalidOperationException("Order status cannot be set to Pending.");
         }
 
-        await repository.SaveChangesAsync(cancellationToken);
+        await unitOfWork.CommitAsync(cancellationToken);
         return order;
     }
 
     public async Task HandlePaymentSucceededAsync(Guid orderId, CancellationToken cancellationToken)
     {
-        var order = await repository.FindByIdAsync(orderId, cancellationToken)
+        var order = await unitOfWork.Orders.FindByIdAsync(orderId, cancellationToken)
             ?? throw new KeyNotFoundException($"Order '{orderId}' was not found.");
         if (order.Status is OrderStatus.Paid or OrderStatus.Shipped)
         {
@@ -84,12 +69,12 @@ public sealed class OrderService(
         }
 
         order.MarkPaid();
-        await repository.SaveChangesAsync(cancellationToken);
+        await unitOfWork.CommitAsync(cancellationToken);
     }
 
     public async Task HandlePaymentFailedAsync(Guid orderId, CancellationToken cancellationToken)
     {
-        var order = await repository.FindByIdAsync(orderId, cancellationToken)
+        var order = await unitOfWork.Orders.FindByIdAsync(orderId, cancellationToken)
             ?? throw new KeyNotFoundException($"Order '{orderId}' was not found.");
         if (order.Status == OrderStatus.Cancelled)
         {
@@ -97,6 +82,6 @@ public sealed class OrderService(
         }
 
         order.Cancel();
-        await repository.SaveChangesAsync(cancellationToken);
+        await unitOfWork.CommitAsync(cancellationToken);
     }
 }

@@ -1,6 +1,6 @@
 # Order service
 
-The .NET 10 API implements the Order domain, checkout validation, PostgreSQL persistence, RabbitMQ events, and HTTP endpoints in this project.
+The .NET 10 API is split into `Domain`, `Application`, `Infrastructure`, and `Presentation` projects. The domain aggregate raises local domain events; Infrastructure maps those events to EventBus integration events and publishes them through the transactional outbox.
 
 ## Run with Docker Compose
 
@@ -33,7 +33,7 @@ The caller's JWT must have a GUID `sub` (or `NameIdentifier`) claim for checkout
 From the repository root, after configuring PostgreSQL and RabbitMQ:
 
 ```powershell
-dotnet run --project Server\Services\Order\Order\Order.csproj
+dotnet run --project Server\Services\Order\Presentation\Presentation.csproj
 ```
 
 The service applies its EF Core migrations at startup.
@@ -44,8 +44,10 @@ The service applies its EF Core migrations at startup.
 - `GET /api/customers/{customerId}/orders` — authenticated customer purchase history; customer ID must match the token subject.
 - `PUT /api/admin/orders/{orderId}/status` — requires role `amazon-admin`; body is `{"status":"Paid"}`, `{"status":"Shipped"}`, or `{"status":"Cancelled"}`. Valid aggregate transitions are enforced.
 
+Successful single-item and collection responses use the shared `ItemResponse<T>` and `ListResponse<T>` envelopes; validation errors retain the standard validation-problem response.
+
 ## Integration events
 
-After the order row and items are committed, `OrderPlacedIntegrationEvent` is published persistently to the durable fanout exchange `order.events`. Cart, Payment, and Notification must each bind their own durable queue to that exchange to receive an independent copy. The event includes the order/customer identifiers, timestamp, total, shipping address, and item snapshots.
+After the order row and items are committed, `OrderPlacedIntegrationEvent` is published through the transactional outbox to the durable fanout exchange `order.events`. Cart, Payment, and Notification must each bind their own durable queue to that exchange to receive an independent copy. The event includes the order/customer identifiers, timestamp, total, shipping address, and item snapshots.
 
 The Order payment listener declares a durable topic exchange `payment.events` and queue `order-payment-events`, bound to `payment.succeeded` and `payment.failed`. Those messages contain an `orderId` GUID; a successful payment moves Pending to Paid, and a failed payment cancels a Pending order.

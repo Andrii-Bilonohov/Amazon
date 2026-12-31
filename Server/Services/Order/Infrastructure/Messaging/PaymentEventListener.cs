@@ -19,9 +19,9 @@ public sealed class PaymentEventListener(
 {
     private const string QueueName = "order-payment-events";
     private IConnection? _connection;
-    private IModel? _channel;
+    private IChannel? _channel;
 
-    public override Task StartAsync(CancellationToken cancellationToken)
+    public override async Task StartAsync(CancellationToken cancellationToken)
     {
         var settings = options.Value;
         var factory = new ConnectionFactory
@@ -31,21 +31,20 @@ public sealed class PaymentEventListener(
             UserName = settings.UserName,
             Password = settings.Password,
             VirtualHost = settings.VirtualHost,
-            DispatchConsumersAsync = true,
             AutomaticRecoveryEnabled = true
         };
-        _connection = factory.CreateConnection();
-        _channel = _connection.CreateModel();
-        _channel.ExchangeDeclare(settings.PaymentExchange, ExchangeType.Topic, durable: true, autoDelete: false);
-        _channel.QueueDeclare(QueueName, durable: true, exclusive: false, autoDelete: false);
-        _channel.QueueBind(QueueName, settings.PaymentExchange, "payment.succeeded");
-        _channel.QueueBind(QueueName, settings.PaymentExchange, "payment.failed");
-        _channel.BasicQos(prefetchSize: 0, prefetchCount: 1, global: false);
+        _connection = await factory.CreateConnectionAsync(cancellationToken);
+        _channel = await _connection.CreateChannelAsync(cancellationToken: cancellationToken);
+        await _channel.ExchangeDeclareAsync(settings.PaymentExchange, ExchangeType.Topic, durable: true, autoDelete: false);
+        await _channel.QueueDeclareAsync(QueueName, durable: true, exclusive: false, autoDelete: false);
+        await _channel.QueueBindAsync(QueueName, settings.PaymentExchange, "payment.succeeded");
+        await _channel.QueueBindAsync(QueueName, settings.PaymentExchange, "payment.failed");
+        await _channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false);
 
         var consumer = new AsyncEventingBasicConsumer(_channel);
-        consumer.Received += HandleMessageAsync;
-        _channel.BasicConsume(QueueName, autoAck: false, consumer);
-        return base.StartAsync(cancellationToken);
+        consumer.ReceivedAsync += HandleMessageAsync;
+        await _channel.BasicConsumeAsync(QueueName, autoAck: false, consumer);
+        await base.StartAsync(cancellationToken);
     }
 
     protected override Task ExecuteAsync(CancellationToken stoppingToken) => Task.Delay(Timeout.Infinite, stoppingToken);
@@ -74,12 +73,18 @@ public sealed class PaymentEventListener(
                 throw new InvalidOperationException($"Unsupported payment event routing key '{routingKey}'.");
             }
 
-            _channel?.BasicAck(eventArgs.DeliveryTag, multiple: false);
+            if (_channel is not null)
+            {
+                await _channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false);
+            }
         }
         catch (Exception exception)
         {
             logger.LogError(exception, "Unable to process payment event {RoutingKey}.", eventArgs.RoutingKey);
-            _channel?.BasicNack(eventArgs.DeliveryTag, multiple: false, requeue: false);
+            if (_channel is not null)
+            {
+                await _channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false);
+            }
         }
     }
 

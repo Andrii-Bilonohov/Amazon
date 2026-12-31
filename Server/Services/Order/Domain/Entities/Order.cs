@@ -1,6 +1,9 @@
+using SharedKernel.Domain;
+using Order_main.Order.Domain.Events;
+
 namespace Order_main.Order.Domain;
 
-public sealed class Order
+public sealed class Order : AggregateRoot
 {
     private readonly List<OrderItem> _items = [];
 
@@ -23,16 +26,25 @@ public sealed class Order
             throw new ArgumentException("An order must contain at least one item.", nameof(items));
         }
 
-        Id = Guid.NewGuid();
         CustomerId = customerId;
         ShippingAddress = shippingAddress;
-        CreatedAt = DateTimeOffset.UtcNow;
         Status = OrderStatus.Pending;
+        Raise(new OrderPlacedDomainEvent(
+            Id,
+            CustomerId,
+            CreatedAt,
+            TotalAmount,
+            ShippingAddress.City,
+            ShippingAddress.Street,
+            ShippingAddress.PostOffice,
+            _items.Select(item => new OrderPlacedDomainEventItem(
+                item.ProductId,
+                item.ProductName,
+                item.Quantity,
+                item.UnitPrice)).ToArray()));
     }
 
-    public Guid Id { get; private set; }
     public Guid CustomerId { get; private set; }
-    public DateTimeOffset CreatedAt { get; private set; }
     public OrderStatus Status { get; private set; }
     public Address ShippingAddress { get; private set; } = null!;
     public IReadOnlyCollection<OrderItem> Items => _items.AsReadOnly();
@@ -45,12 +57,14 @@ public sealed class Order
     {
         EnsureStatus(OrderStatus.Pending);
         Status = OrderStatus.Paid;
+        Touch();
     }
 
     public void MarkShipped()
     {
         EnsureStatus(OrderStatus.Paid);
         Status = OrderStatus.Shipped;
+        Touch();
     }
 
     public void Cancel()
@@ -61,6 +75,7 @@ public sealed class Order
         }
 
         Status = OrderStatus.Cancelled;
+        Touch();
     }
 
     private void EnsureStatus(OrderStatus expected)

@@ -11,7 +11,6 @@ using Order_main.Order.Infrastructure;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddValidatorsFromAssemblyContaining<CreateOrderCommandValidator>();
-builder.Services.AddScoped<OrderService>();
 builder.Services.AddOrderInfrastructure(builder.Configuration);
 
 var configuredSigningKey = builder.Configuration["Jwt:SigningKey"]

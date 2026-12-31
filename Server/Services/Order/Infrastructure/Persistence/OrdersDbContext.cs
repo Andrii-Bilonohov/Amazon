@@ -1,19 +1,26 @@
 using Microsoft.EntityFrameworkCore;
 using OrderAggregate = Order_main.Order.Domain.Order;
+using Persistence;
 
 namespace Order_main.Order.Infrastructure;
 
-public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options) : DbContext(options)
+public sealed class OrdersDbContext(
+    DbContextOptions<OrdersDbContext> options,
+    IServiceProvider serviceProvider) : EventPublishingDbContext(options, serviceProvider)
 {
     public DbSet<OrderAggregate> Orders => Set<OrderAggregate>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+
         var order = modelBuilder.Entity<OrderAggregate>();
         order.ToTable("orders");
         order.HasKey(value => value.Id);
         order.Property(value => value.CustomerId).IsRequired();
         order.Property(value => value.CreatedAt).IsRequired();
+        order.Property(value => value.UpdatedAt).IsRequired();
+        order.Property(value => value.IsDeleted).IsRequired();
         order.Property(value => value.Status).HasConversion<string>().HasMaxLength(32).IsRequired();
         order.Ignore(value => value.TotalAmount);
         order.HasIndex(value => new { value.CustomerId, value.CreatedAt });

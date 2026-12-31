@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Order_main.Order.Application;
 using Order_main.Order.Domain;
 using OrderAggregate = Order_main.Order.Domain.Order;
+using SharedKernel.Responses;
 
 namespace Order_main.Order.Api;
 
@@ -38,7 +39,9 @@ public static class OrderEndpoints
             try
             {
                 var order = await service.CreateAsync(command, cancellationToken);
-                return Results.Created($"/api/orders/{order.Id}", OrderResponse.From(order));
+                return Results.Created(
+                    $"/api/orders/{order.Id}",
+                    ItemResponse<OrderResponse>.Success(OrderResponse.From(order)));
             }
             catch (FluentValidation.ValidationException exception)
             {
@@ -63,7 +66,8 @@ public static class OrderEndpoints
             }
 
             var customerOrders = await service.GetCustomerHistoryAsync(customerId, cancellationToken);
-            return Results.Ok(customerOrders.Select(OrderResponse.From));
+            return Results.Ok(ListResponse<OrderResponse>.Success(
+                customerOrders.Select(OrderResponse.From).ToList()));
         })
         .RequireAuthorization()
         .WithTags("Orders")
@@ -77,21 +81,21 @@ public static class OrderEndpoints
         {
             if (!Enum.IsDefined(request.Status))
             {
-                return Results.BadRequest(new { error = "Unknown order status." });
+                return Results.BadRequest(InfoResponse.Failure("Unknown order status."));
             }
 
             try
             {
                 var order = await service.ChangeStatusAsync(orderId, request.Status, cancellationToken);
-                return Results.Ok(OrderResponse.From(order));
+                return Results.Ok(ItemResponse<OrderResponse>.Success(OrderResponse.From(order)));
             }
-            catch (KeyNotFoundException)
+            catch (KeyNotFoundException exception)
             {
-                return Results.NotFound();
+                return Results.NotFound(ItemResponse<OrderResponse>.Failure(exception.Message));
             }
             catch (InvalidOperationException exception)
             {
-                return Results.Conflict(new { error = exception.Message });
+                return Results.Conflict(InfoResponse.Failure(exception.Message));
             }
         })
         .WithTags("Admin")
