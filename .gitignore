@@ -11,7 +11,6 @@ desktop.ini
 .vscode/
 !.vscode/extensions.json
 !.vscode/settings.json
-.vs/
 .idea/
 *.swp
 *.suo
@@ -138,4 +137,3 @@ chat-88a11-firebase-adminsdk-fbsvc-a677f0151b.json# .NET
 # Secrets
 .env
 .env.*
-!.env.example
